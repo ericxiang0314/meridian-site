@@ -46,7 +46,7 @@ export function FieldModel() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [code, setCode] = useState(opening?.iata ?? "LHR")
   const [center, setCenter] = useState({ lat: opening?.lat ?? 51.47, lon: opening?.lon ?? -0.45 })
-  const [zoom, setZoom] = useState(15)
+  const [zoom, setZoom] = useState(17)
   const [aircraft, setAircraft] = useState<LiveCraft[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedCraft, setSelectedCraft] = useState<LiveCraft | null>(null)
@@ -212,7 +212,7 @@ export function FieldModel() {
     if (!airport) return
     setCode(airport.iata)
     setCenter({ lat: airport.lat, lon: airport.lon })
-    setZoom(15)
+    setZoom(17)
     setSelectedId(null)
     setSelectedCraft(null)
     setDrawer(null)
@@ -241,7 +241,7 @@ export function FieldModel() {
       const craft = data.aircraft && !Array.isArray(data.aircraft) ? data.aircraft : null
       if (craft?.lat != null && craft.lon != null) {
         setCenter({ lat: craft.lat, lon: craft.lon })
-        setZoom(15)
+        setZoom(17)
         const near = nearestAirport(craft.lat, craft.lon)
         if (near && near.iata !== code) setCode(near.iata)
         setSelectedId(craftId(craft))
@@ -353,7 +353,7 @@ export function FieldModel() {
           <aside className="field-drawer">
             <h2>{field?.name || code}</h2>
             <p>A live model of this field. Planes sit where a public receiver last heard them. Taxiways, gates, and the tower are not in this feed.</p>
-            <p>Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community. Aircraft: adsb.lol.</p>
+            <p>Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community. Aircraft positions: adsb.lol. Airframe models: CC0, 3DAssets.</p>
             <p className="field-links">
               <Link href="/book">The book</Link>
               <Link href="/chart">The chart</Link>
