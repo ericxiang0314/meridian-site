@@ -62,3 +62,10 @@ export function preferAirborne(aircraft: FeedAircraft[]): FeedAircraft[] {
   const airborne = located.filter((item) => typeof item.alt_baro === "number" && item.alt_baro > 0)
   return (airborne.length > 0 ? airborne : located).slice(0, 12)
 }
+
+export function fieldTraffic(aircraft: FeedAircraft[], limit = 40): FeedAircraft[] {
+  const located = aircraft.filter((item) => item.lat != null && item.lon != null)
+  const airborne = located.filter((item) => typeof item.alt_baro === "number" && item.alt_baro > 0)
+  const ground = located.filter((item) => !(typeof item.alt_baro === "number" && item.alt_baro > 0))
+  return [...airborne, ...ground].slice(0, limit)
+}

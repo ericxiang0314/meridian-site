@@ -66,6 +66,7 @@ const footerLinks = [
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname()
+  if (path === "/" || path.startsWith("/sky")) return <main className="field-app">{children}</main>
   return (
     <>
       <header className="topnav">

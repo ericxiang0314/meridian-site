@@ -1,5 +1,5 @@
 import { airportByIata } from "@/lib/db"
-import { craftFromFeed, preferAirborne, type FeedAircraft, type LiveCraft } from "@/lib/live-feed"
+import { craftFromFeed, fieldTraffic, preferAirborne, type FeedAircraft, type LiveCraft } from "@/lib/live-feed"
 import { resolveLiveQuery } from "@/lib/live-query"
 
 export type LiveAnswer = {
@@ -119,6 +119,28 @@ async function withArea(label: string, airport: string, reason: string): Promise
     }
   } catch {
     return null
+  }
+}
+
+export async function readField(code: string): Promise<LiveAnswer> {
+  const airport = airportByIata(code)
+  if (!airport) return { found: false, error: "That airport is not in the book." }
+  const hosted = await readOnThisHost(`airport=${encodeURIComponent(airport.iata)}&wide=1`)
+  if (hosted?.found && Array.isArray(hosted.aircraft) && hosted.aircraft.length > 0) return hosted
+  try {
+    const list = fieldTraffic(await pullFeed(`/v2/lat/${airport.lat}/lon/${airport.lon}/dist/40`), 40).map(craftFromFeed)
+    return {
+      found: list.length > 0,
+      mode: "near",
+      airport: airport.iata,
+      city: airport.city || airport.name,
+      source: "adsb.lol",
+      aircraft: list,
+      note: nearNote,
+    }
+  } catch (error) {
+    if (hosted) return hosted
+    throw error
   }
 }
 
