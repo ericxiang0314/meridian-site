@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react"
 import { airportByIata, nearestAirport, searchAirports } from "@/lib/db"
 import { readField, readLive } from "@/lib/live-browser"
 import type { LiveCraft } from "@/lib/live-feed"
+import { drawFieldModel, liveryFor, modelKind, modelLength } from "@/lib/field-model"
 import { project, unproject } from "@/lib/mercator"
 
 type Seen = { id: string; callsign: string; registration: string; type: string; airport: string }
@@ -152,21 +153,16 @@ export function FieldModel() {
       const sx = point.x - left
       const sy = point.y - top
       const active = craftId(craft) === selectedId
-      ctx.save()
-      ctx.translate(sx, sy)
-      ctx.rotate((((craft.track ?? 0) - 90) * Math.PI) / 180)
-      ctx.beginPath()
-      ctx.moveTo(11, 0)
-      ctx.lineTo(-8, 5.5)
-      ctx.lineTo(-4, 0)
-      ctx.lineTo(-8, -5.5)
-      ctx.closePath()
-      ctx.fillStyle = active ? "#f2b33d" : craft.onGround ? "#f4f0e6" : "#6bd1b8"
-      ctx.strokeStyle = "#070b10"
-      ctx.lineWidth = 1.4
-      ctx.stroke()
-      ctx.fill()
-      ctx.restore()
+      drawFieldModel(
+        ctx,
+        sx,
+        sy,
+        ((craft.track ?? 0) * Math.PI) / 180,
+        modelKind(craft.type),
+        liveryFor(craft.callsign),
+        modelLength(zoom),
+        active,
+      )
       if (zoom >= 10 || active) {
         const label = craft.callsign || craft.registration
         if (!label) continue
