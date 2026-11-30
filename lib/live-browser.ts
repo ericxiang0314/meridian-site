@@ -128,7 +128,7 @@ export async function readField(code: string): Promise<LiveAnswer> {
   const hosted = await readOnThisHost(`airport=${encodeURIComponent(airport.iata)}&wide=1`)
   if (hosted?.found && Array.isArray(hosted.aircraft) && hosted.aircraft.length > 0) return hosted
   try {
-    const list = fieldTraffic(await pullFeed(`/v2/lat/${airport.lat}/lon/${airport.lon}/dist/40`), 40).map(craftFromFeed)
+    const list = fieldTraffic(await pullFeed(`/v2/lat/${airport.lat}/lon/${airport.lon}/dist/40`), 80).map(craftFromFeed)
     return {
       found: list.length > 0,
       mode: "near",

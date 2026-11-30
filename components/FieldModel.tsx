@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from "react"
 import { airportByIata, nearestAirport, searchAirports } from "@/lib/db"
 import { readField, readLive } from "@/lib/live-browser"
 import type { LiveCraft } from "@/lib/live-feed"
-import { drawFieldModel, liveryFor, modelKind, modelLength } from "@/lib/field-model"
 import { project, unproject } from "@/lib/mercator"
+import { AircraftStage } from "@/components/AircraftStage"
 
 type Seen = { id: string; callsign: string; registration: string; type: string; airport: string }
 
@@ -46,7 +46,7 @@ export function FieldModel() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [code, setCode] = useState(opening?.iata ?? "LHR")
   const [center, setCenter] = useState({ lat: opening?.lat ?? 51.47, lon: opening?.lon ?? -0.45 })
-  const [zoom, setZoom] = useState(12)
+  const [zoom, setZoom] = useState(15)
   const [aircraft, setAircraft] = useState<LiveCraft[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedCraft, setSelectedCraft] = useState<LiveCraft | null>(null)
@@ -84,7 +84,7 @@ export function FieldModel() {
         const data = await readField(code)
         if (stop) return
         setAircraft(Array.isArray(data.aircraft) ? data.aircraft : [])
-        setNote(data.error || (data.found ? "Live positions. Not a schedule." : "No position received near this field."))
+        setNote(data.error || (data.found ? "Live 3D models, including aircraft on the ground. Not a schedule." : "No position received near this field."))
       } catch (error) {
         if (!stop) setNote(error instanceof Error ? error.message : "The radar did not answer.")
       }
@@ -102,7 +102,7 @@ export function FieldModel() {
     if (!canvas) return
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
-      setZoom((value) => Math.min(14, Math.max(4, value + (event.deltaY < 0 ? 1 : -1))))
+      setZoom((value) => Math.min(18, Math.max(8, value + (event.deltaY < 0 ? 1 : -1))))
     }
     canvas.addEventListener("wheel", onWheel, { passive: false })
     return () => canvas.removeEventListener("wheel", onWheel)
@@ -153,17 +153,7 @@ export function FieldModel() {
       const sx = point.x - left
       const sy = point.y - top
       const active = craftId(craft) === selectedId
-      drawFieldModel(
-        ctx,
-        sx,
-        sy,
-        ((craft.track ?? 0) * Math.PI) / 180,
-        modelKind(craft.type),
-        liveryFor(craft.callsign),
-        modelLength(zoom),
-        active,
-      )
-      if (zoom >= 10 || active) {
+      if (zoom >= 15 || active) {
         const label = craft.callsign || craft.registration
         if (!label) continue
         ctx.lineWidth = 3
@@ -222,7 +212,7 @@ export function FieldModel() {
     if (!airport) return
     setCode(airport.iata)
     setCenter({ lat: airport.lat, lon: airport.lon })
-    setZoom(12)
+    setZoom(15)
     setSelectedId(null)
     setSelectedCraft(null)
     setDrawer(null)
@@ -251,7 +241,7 @@ export function FieldModel() {
       const craft = data.aircraft && !Array.isArray(data.aircraft) ? data.aircraft : null
       if (craft?.lat != null && craft.lon != null) {
         setCenter({ lat: craft.lat, lon: craft.lon })
-        setZoom(12)
+        setZoom(15)
         const near = nearestAirport(craft.lat, craft.lon)
         if (near && near.iata !== code) setCode(near.iata)
         setSelectedId(craftId(craft))
@@ -291,6 +281,7 @@ export function FieldModel() {
           if (start && !start.moved) pick(event.clientX, event.clientY)
         }}
       />
+      <AircraftStage aircraft={aircraft} center={center} zoom={zoom} width={size.width} height={size.height} selectedId={selectedId} />
       <div className="field-ui">
         {tv ? <button type="button" className="field-tv-exit" onClick={() => setTv(false)}>Exit TV</button> : null}
         <header className="field-top">
@@ -372,7 +363,7 @@ export function FieldModel() {
           </aside>
         ) : null}
         <div className="field-zoom">
-          <button type="button" aria-label="Zoom in" onClick={() => setZoom((value) => Math.min(14, value + 1))}>+</button>
+          <button type="button" aria-label="Zoom in" onClick={() => setZoom((value) => Math.min(18, value + 1))}>+</button>
           <button type="button" aria-label="Zoom out" onClick={() => setZoom((value) => Math.max(4, value - 1))}>−</button>
         </div>
       </div>

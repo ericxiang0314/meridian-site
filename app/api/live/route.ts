@@ -29,7 +29,7 @@ export async function GET(request: Request) {
       const airport = airportByIata(airportCode)
       if (!airport) return Response.json({ found: false, error: "That airport is not in the book." }, { status: 404, headers })
       const raw = await readFeed(`/v2/lat/${airport.lat}/lon/${airport.lon}/dist/40`)
-      const list = (url.searchParams.get("wide") === "1" ? fieldTraffic(raw, 40) : preferAirborne(raw)).map(craftFromFeed)
+      const list = (url.searchParams.get("wide") === "1" ? fieldTraffic(raw, 80) : preferAirborne(raw)).map(craftFromFeed)
       return Response.json({
         found: list.length > 0,
         mode: "near",
